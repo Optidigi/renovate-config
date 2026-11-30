@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate rules for Optidigi + shimmy-aga repos: auto-merge everything that passes CI, wait 3 days for new releases, never auto-bump database majors.",
+  "extends": ["config:recommended", ":dependencyDashboard", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
+  "timezone": "Europe/Amsterdam",
+  "schedule": ["* 0-6 * * *"],
+  "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": false,
+  "rebaseWhen": "auto",
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 4,
+  "lockFileMaintenance": { "enabled": true, "automerge": true, "schedule": ["* 0-6 * * 1"] },
+  "vulnerabilityAlerts": { "enabled": true, "automerge": true, "minimumReleaseAge": null },
+  "packageRules": [
+    {
+      "description": "Group non-major npm updates into one PR per repo",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "groupName": "npm non-major"
+    },
+    {
+      "description": "Database engines: never bump major versions automatically (needs a planned dump/restore)",
+      "matchDatasources": ["docker"],
+      "matchDepNames": ["postgres", "/(^|/)postgres$/", "mysql", "mariadb", "/siteinabox-postgres$/"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Own app images are released by their pipelines + promote, not by Renovate",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/^ghcr\\.io\\/optidigi\\//", "/^ghcr\\.io\\/shimmy-aga\\//"],
+      "enabled": false
+    }
+  ]
+}

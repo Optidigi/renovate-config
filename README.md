@@ -1,0 +1,17 @@
+# renovate-config
+
+Shared [Renovate](https://docs.renovatebot.com) preset for all Optidigi and shimmy-aga repositories.
+
+Use it in a repo with `renovate.json`:
+
+```json
+{ "extends": ["github>Optidigi/renovate-config"] }
+```
+
+What it does:
+
+- Updates merge automatically once CI passes. Nobody merges by hand.
+- New releases wait 3 days before Renovate proposes them; security fixes go through right away.
+- Database major versions (Postgres, MySQL) are never bumped automatically.
+- Our own app images are not touched here. They move through their release pipelines and `promote` in the infra repo.
+- Runs nightly (00:00 to 07:00 Amsterdam). The lockfile is refreshed weekly.
