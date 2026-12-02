@@ -13,7 +13,14 @@
   "prConcurrentLimit": 10,
   "prHourlyLimit": 4,
   "lockFileMaintenance": { "enabled": true, "automerge": true, "schedule": ["* 0-6 * * *"] },
-  "vulnerabilityAlerts": { "enabled": true, "automerge": true, "minimumReleaseAge": null },
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "automerge": true,
+    "minimumReleaseAge": null,
+    "groupName": "{{#if (or (equals packageName 'astro') (containsString packageName '@astrojs/'))}}astro{{else if (or (equals packageName 'vite') (equals packageName 'vitest') (containsString packageName '@vitest/') (containsString packageName '@vitejs/'))}}vite{{else}}{{{depName}}}{{/if}}",
+    "groupSlug": "{{#if (or (equals packageName 'astro') (containsString packageName '@astrojs/'))}}astro-vulnerability{{else if (or (equals packageName 'vite') (equals packageName 'vitest') (containsString packageName '@vitest/') (containsString packageName '@vitejs/'))}}vite-vulnerability{{else}}{{{datasource}}}-{{{depNameSanitized}}}-vulnerability{{/if}}",
+    "separateMajorMinor": false
+  },
   "packageRules": [
     {
       "description": "Majors may break things CI does not cover: give the ecosystem 14 days to find and fix early bugs",
@@ -32,6 +39,20 @@
       "groupName": "npm non-major"
     },
     {
+      "description": "Astro and its integrations need each other's new versions (peer ranges): update them together, majors included",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["astro", "@astrojs/**"],
+      "groupName": "astro",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "Vite and Vitest need each other's new versions (peer ranges): update them together, majors included",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["vite", "vitest", "@vitest/**", "@vitejs/**"],
+      "groupName": "vite",
+      "separateMajorMinor": false
+    },
+    {
       "description": "Database engines: never bump major versions automatically (needs a planned dump/restore)",
       "matchDatasources": ["docker"],
       "matchDepNames": ["postgres", "/(^|/)postgres$/", "mysql", "mariadb", "/siteinabox-postgres$/"],
@@ -39,7 +60,7 @@
       "enabled": false
     },
     {
-      "description": "Own app images are released by their pipelines + promote, not by Renovate",
+      "description": "Own app images are released by their pipelines and the release workflow, not by Renovate",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["/^ghcr\\.io\\/optidigi\\//", "/^ghcr\\.io\\/shimmy-aga\\//"],
       "enabled": false
