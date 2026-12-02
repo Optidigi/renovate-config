@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared Renovate rules for Optidigi + shimmy-aga repos: auto-merge everything that passes CI, wait 3 days for new releases, never auto-bump database majors.",
+  "description": "Shared Renovate rules for Optidigi repos: daily, auto-merge everything that passes CI (majors after 14 days), never database engine majors. Merges reach staging via :main and prod via each repo's release workflow.",
   "extends": ["config:recommended", ":dependencyDashboard", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
   "timezone": "Europe/Amsterdam",
   "schedule": ["* 0-6 * * *"],
@@ -12,9 +12,14 @@
   "rebaseWhen": "auto",
   "prConcurrentLimit": 10,
   "prHourlyLimit": 4,
-  "lockFileMaintenance": { "enabled": true, "automerge": true, "schedule": ["* 0-6 * * 1"] },
+  "lockFileMaintenance": { "enabled": true, "automerge": true, "schedule": ["* 0-6 * * *"] },
   "vulnerabilityAlerts": { "enabled": true, "automerge": true, "minimumReleaseAge": null },
   "packageRules": [
+    {
+      "description": "Majors may break things CI does not cover: give the ecosystem 14 days to find and fix early bugs",
+      "matchUpdateTypes": ["major"],
+      "minimumReleaseAge": "14 days"
+    },
     {
       "description": "Digest and pin updates have no release date, so the release-age wait would hold them forever",
       "matchUpdateTypes": ["pin", "pinDigest", "digest"],
