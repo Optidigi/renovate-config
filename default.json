@@ -16,6 +16,11 @@
   "vulnerabilityAlerts": { "enabled": true, "automerge": true, "minimumReleaseAge": null },
   "packageRules": [
     {
+      "description": "Digest and pin updates have no release date, so the release-age wait would hold them forever",
+      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
+      "minimumReleaseAge": null
+    },
+    {
       "description": "Group non-major npm updates into one PR per repo",
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
