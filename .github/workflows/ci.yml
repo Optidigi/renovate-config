@@ -23,4 +23,4 @@ jobs:
         with:
           node-version: 24
       # --no-global: default.json is a preset, so validate it as repo config.
-      - run: npx --yes --package renovate renovate-config-validator --no-global default.json
+      - run: npx --yes --package renovate@45.12.1 renovate-config-validator --no-global default.json
